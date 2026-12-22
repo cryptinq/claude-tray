@@ -4,6 +4,7 @@
 #   ./install.sh             install, enable autostart, set up the status line, start the tray
 #   ./install.sh --no-start  install without starting the tray
 #   ./install.sh --yes       answer "yes" to every question (non-interactive)
+#   ./install.sh --cleanup   delete this source folder once installed (used by the one-line install)
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,12 +17,14 @@ CLAUDE_SETTINGS="$CLAUDE_DIR/settings.json"
 STATUSLINE_DST="$CLAUDE_DIR/claude-tray-statusline.sh"
 
 START=1
+CLEANUP=0
 YES=0
 for arg in "$@"; do
   case "$arg" in
     --no-start) START=0 ;;
     --yes|-y) YES=1 ;;
-    -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
+    --cleanup) CLEANUP=1 ;;
+    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 1 ;;
   esac
 done
@@ -145,7 +148,12 @@ install -m 755 "$SRC/claude_tray.py" "$APP_DIR/claude_tray.py"
 install -m 755 "$SRC/statusline.sh" "$APP_DIR/statusline.sh"
 install -m 755 "$SRC/uninstall.sh" "$APP_DIR/uninstall.sh"
 rm -f "$BIN"
-printf '#!/bin/sh\nexec python3 "%s/claude_tray.py" "$@"\n' "$APP_DIR" >"$BIN"
+cat >"$BIN" <<EOF
+#!/bin/sh
+# Claude Tray launcher. "claude-tray --uninstall [--purge]" removes the app.
+if [ "\$1" = "--uninstall" ]; then shift; exec "$APP_DIR/uninstall.sh" "\$@"; fi
+exec python3 "$APP_DIR/claude_tray.py" "\$@"
+EOF
 chmod 755 "$BIN"
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) warn "$HOME/.local/bin is not in your PATH (the launcher still works from the app menu)." ;; esac
 
@@ -221,5 +229,20 @@ if [[ $START -eq 1 ]]; then
   fi
 fi
 
-say "Done. Settings: tray menu > Settings…, or \"claude-tray --settings\". Uninstall: ./uninstall.sh"
+say "Done. Settings: tray menu > Settings…, or \"claude-tray --settings\". Uninstall: \"claude-tray --uninstall\""
 info "Data appears once a Claude Code session has received its first response (Pro/Max plans)."
+
+# --------------------------------------------------------------------------- cleanup
+if [[ $CLEANUP -eq 1 ]]; then
+  # Only delete a real Claude Tray checkout, never $HOME, / or the installed copy.
+  if [[ -f "$SRC/claude_tray.py" && -f "$SRC/install.sh" && "$SRC" != "$HOME" && "$SRC" != "/" \
+        && "$SRC" != "$APP_DIR" && ( "$(basename "$SRC")" == *claude-tray* || "$SRC" == "${TMPDIR:-/tmp}"/* ) ]]; then
+    rm -rf "$SRC"
+    # Also remove the empty temporary parent created by the one-line install (mktemp -d).
+    parent="$(dirname "$SRC")"
+    [[ "$parent" == "${TMPDIR:-/tmp}"/tmp.* ]] && rmdir "$parent" 2>/dev/null || true
+    info "Removed the source folder $SRC"
+  else
+    warn "Not removing $SRC (does not look like a Claude Tray download)."
+  fi
+fi

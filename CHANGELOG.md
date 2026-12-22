@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- One-line install: `install.sh --cleanup` deletes the downloaded folder once installed.
+- `claude-tray --uninstall [--purge]` removes the app (no need to keep the repository).
+
 ## 1.0.0 — 2026-12-22
 
 First release.

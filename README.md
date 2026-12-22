@@ -42,6 +42,14 @@ The installer installs missing packages with `apt`, `dnf`, `pacman` or `zypper`.
 
 ## Install
 
+One line (clones to a temporary folder, installs, then deletes the clone):
+
+```bash
+d=$(mktemp -d) && git clone -q --depth 1 https://github.com/cryptinq/claude-tray.git "$d/claude-tray" && "$d/claude-tray/install.sh" --cleanup
+```
+
+Or keep a copy of the repository:
+
 ```bash
 git clone https://github.com/cryptinq/claude-tray.git
 cd claude-tray
@@ -58,7 +66,7 @@ The installer:
 4. sets up the Claude Code status line, only if you don't already have one (a backup of `settings.json` is kept). If you have your own status line, it leaves it alone and prints the two lines to add to your script;
 5. starts the tray.
 
-Options: `--no-start` installs without starting the tray, and `--yes` answers yes to every question.
+Options: `--no-start` installs without starting the tray, `--yes` answers yes to every question, and `--cleanup` deletes the downloaded folder once installed.
 
 ### Already have a custom status line?
 
@@ -82,7 +90,7 @@ Only GNOME (Zorin OS 17) has been tested so far. Reports for other desktops are 
 ## Usage
 
 - **Settings**: tray menu → *Settings…*, the *Claude Tray Settings* app, or `claude-tray --settings`
-- **Uninstall**: `./uninstall.sh` (`--purge` also removes your settings)
+- **Uninstall**: `claude-tray --uninstall` (add `--purge` to also remove your settings)
 
 | Path | Purpose |
 |---|---|

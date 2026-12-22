@@ -28,6 +28,14 @@ Le fichier n'est mis à jour que lorsque Claude Code tourne. Les chiffres appara
 
 ## Installation
 
+En une ligne (clone dans un dossier temporaire, installe, puis supprime le clone) :
+
+```bash
+d=$(mktemp -d) && git clone -q --depth 1 https://github.com/cryptinq/claude-tray.git "$d/claude-tray" && "$d/claude-tray/install.sh" --cleanup
+```
+
+Pour garder une copie du dépôt :
+
 ```bash
 git clone https://github.com/cryptinq/claude-tray.git
 cd claude-tray
@@ -44,7 +52,7 @@ L'installeur :
 4. configure la status line de Claude Code, seulement si vous n'en avez pas déjà une (une sauvegarde de `settings.json` est conservée). Si vous avez déjà la vôtre, il n'y touche pas et affiche les deux lignes à ajouter à votre script ;
 5. lance l'icône.
 
-Options : `--no-start` installe sans lancer l'icône, et `--yes` répond oui à toutes les questions.
+Options : `--no-start` installe sans lancer l'icône, `--yes` répond oui à toutes les questions, et `--cleanup` supprime le dossier téléchargé une fois l'installation terminée.
 
 ### Vous avez déjà votre propre status line ?
 
@@ -68,7 +76,7 @@ Seul GNOME (Zorin OS 17) a été testé pour l'instant. Les retours sur les autr
 ## Utilisation
 
 - **Configuration** : menu de l'icône puis *Configuration…*, l'application *Claude Tray Settings*, ou `claude-tray --settings`
-- **Désinstallation** : `./uninstall.sh` (`--purge` supprime aussi la configuration)
+- **Désinstallation** : `claude-tray --uninstall` (ajoutez `--purge` pour supprimer aussi la configuration)
 
 ## Dépannage
 
