@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell scripts
+        run: |
+          bash -n install.sh uninstall.sh statusline.sh
+          shellcheck -S warning install.sh uninstall.sh statusline.sh
+      - name: Python syntax
+        run: python3 -m py_compile claude_tray.py
+      - name: Status line script
+        run: |
+          echo '{"model":{"display_name":"Test"},"rate_limits":{"five_hour":{"used_percentage":12.4,"resets_at":1},"seven_day":{"used_percentage":3,"resets_at":2}}}' \
+            | CLAUDE_USAGE_FILE=/tmp/usage.json ./statusline.sh
+          jq -e '.five_hour.used_percentage == 12.4 and .seven_day.used_percentage == 3' /tmp/usage.json
