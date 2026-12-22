@@ -39,8 +39,6 @@ ask()  { # ask "question" -> 0 = yes (default yes)
 # --------------------------------------------------------------------------- dependencies
 say "Checking dependencies"
 
-. /etc/os-release 2>/dev/null || true
-DISTRO=" ${ID:-} ${ID_LIKE:-} "
 PM=""
 if   command -v apt-get >/dev/null; then PM=apt
 elif command -v dnf     >/dev/null; then PM=dnf
